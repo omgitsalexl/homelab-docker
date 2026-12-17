@@ -1,0 +1,20 @@
+# Home is served from the 23xxx port range.
+
+services:
+  homebridge:
+    image: homebridge/homebridge:latest
+    container_name: homebridge
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+    volumes:
+      - homebridge_data:/homebridge
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "1"
+    network_mode: host
+
+volumes:
+  homebridge_data:

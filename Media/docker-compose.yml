@@ -1,0 +1,74 @@
+# Media is served from the 24xxx port range.
+
+services:
+  emby:
+    image: emby/embyserver:latest
+    container_name: emby
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - UID=1000
+      - GID=1000
+      - GIDLIST=44,990
+    volumes:
+      - emby_config:/config
+      - "/mnt/media/Streaming:/media"
+      - "./emby-backup:/backup"
+    ports:
+      - "24000:8096"
+      - "24001:8920"
+    devices:
+      - /dev/dri:/dev/dri
+      
+  jellystat:
+    image: cyfershepard/jellystat:latest
+    container_name: jellystat
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - POSTGRES_USER=jellystat
+      - POSTGRES_PASSWORD=${JELLYSTAT_DB_KEY}
+      - POSTGRES_IP=jellystat_db
+      - POSTGRES_PORT=5432
+      - JWT_SECRET=${JELLYSTAT_SECRET}
+    ports:
+      - "24002:3000"
+    volumes:
+      - jellystat:/app/backend/backup-data
+    depends_on:
+      - jellystat_db
+
+  jellystat_db:
+    image: postgres:15.2
+    container_name: jellystat_db
+    restart: unless-stopped
+    shm_size: 1gb
+    environment:
+      - TZ=America/Los_Angeles
+      - POSTGRES_USER=jellystat
+      - POSTGRES_PASSWORD=${JELLYSTAT_DB_KEY}
+    volumes:
+      - jellystat_db:/var/lib/postgresql/data
+
+  aurral:
+    image: ghcr.io/lklynet/aurral:latest
+    container_name: aurral
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - PUID=1000
+      - PGID=1000
+      - LIBRARY_FOLDER=/data/music/Aurral
+    ports:
+      - "24003:3001"
+    volumes:
+      - aurral_config:/config
+      - "/mnt/media/Streaming/Music:/data/music"
+      - "~/Downloads/Containers:/downloads"
+      - "~/Downloads/Containers:/intermediate"
+
+volumes:
+  emby_config:
+  jellystat:
+  jellystat_db:
+  aurral_config:

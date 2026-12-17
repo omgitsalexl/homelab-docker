@@ -1,0 +1,37 @@
+# Acquisition is served from the 21xxx port range.
+
+services:
+  nzbget:
+    image: lscr.io/linuxserver/nzbget:latest
+    container_name: nzbget
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - PUID=1000
+      - GUID=1000
+      - NZBGET_USER=
+      - NZBGET_PASS=
+    ports:
+      - "21000:6789"
+    volumes:
+      - nzbget_config:/config
+      - "~/Downloads/Containers:/downloads"
+      - "~/Downloads/Containers:/intermediate"
+
+  deemix:
+    image: ghcr.io/bambanah/deemix:latest
+    container_name: deemix
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - PUID=1000
+      - GUID=1000
+    ports:
+      - "21001:6595"
+    volumes:
+      - deemix_config:/config
+      - "~/Downloads/Containers/Deemix:/downloads"
+
+volumes:
+  nzbget_config:
+  deemix_config:

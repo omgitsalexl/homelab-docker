@@ -1,0 +1,150 @@
+# SearXNG settings tuned for agent (MCP) web search
+#
+# Design goals:
+#   * fast, reliable default searches for agents (no blocked/broken engines)
+#   * rich coverage: general web, news, code/IT, science, reference
+#   * every registered engine stays usable per-request (mcp-searxng `engines` arg)
+#
+# Engine behaviour below was verified against this host on 2026-10-17
+# (SearXNG 2026.10.17). Re-verify with:
+#   curl 'http://localhost:8888/search?q=test&format=json&engines=<engine>'
+# and check "unresponsive_engines" in the response.
+#
+# Apply changes with:
+#   docker compose restart core
+
+use_default_settings: true
+
+general:
+  instance_name: "SearXNG MCP"
+  contact_url: false
+  donation_url: false
+  debug: false
+
+search:
+  formats:
+    - html
+    - json  # Required for MCP integration
+  safe_search: 0
+  autocomplete: "duckduckgo"  # Powers the searxng_search_suggestions tool
+
+server:
+  # The secret key comes from the SEARXNG_SECRET environment variable (.env)
+  limiter: false
+  image_proxy: true
+
+ui:
+  static_use_hash: true
+  default_theme: simple
+
+outgoing:
+  request_timeout: 3.0  # Per-engine budget; keeps default searches snappy
+  enable_http2: true
+
+engines:
+  # ---------------------------------------------------------------------------
+  # Unlock engines that ship inactive (inactive engines are not loaded at all)
+  # ---------------------------------------------------------------------------
+  - name: startpage
+    inactive: false
+    disabled: false  # Google results via Startpage - works, kept in defaults
+  - name: startpage news
+    inactive: false
+    disabled: false
+  - name: mojeek
+    inactive: false
+    disabled: false  # independent index, fast
+  - name: dogpile
+    inactive: false
+    disabled: true  # meta-search (Google/Yahoo/Bing) - on demand
+  - name: metacrawler
+    inactive: false
+    disabled: true  # meta-search - on demand
+  - name: swisscows
+    inactive: false
+    disabled: true  # on demand
+  - name: yahoo news
+    inactive: false
+    disabled: false
+
+  # ---------------------------------------------------------------------------
+  # Enable verified engines that ship disabled (now part of default searches)
+  # ---------------------------------------------------------------------------
+  # general web
+  - name: bing
+    disabled: false
+  - name: duckduckgo web
+    disabled: false
+  - name: yandex
+    disabled: false
+  - name: yep
+    disabled: false
+  - name: mwmbl
+    disabled: false
+    weight: 0.7  # very prolific index; keep it out of the way of top results
+  - name: yahoo
+    disabled: false
+  # developer / IT
+  - name: microsoft learn
+    disabled: false
+  - name: discuss.python
+    disabled: false
+  - name: npm
+    disabled: false
+  - name: crates.io
+    disabled: false
+  - name: hex
+    disabled: false
+  # science
+  - name: crossref
+    disabled: false
+  - name: openalex
+    disabled: false
+  # reference
+  - name: openlibrary
+    disabled: false
+  - name: imdb
+    disabled: false
+
+  # ---------------------------------------------------------------------------
+  # Disable engines that are blocked / broken from this host
+  # (Google, Brave and Qwant block this IP; re-test before re-enabling)
+  # ---------------------------------------------------------------------------
+  - name: google
+    disabled: true
+  - name: google images
+    disabled: true
+  - name: google videos
+    disabled: true
+  - name: google news
+    disabled: true
+  - name: google scholar
+    disabled: true
+  - name: brave
+    disabled: true
+  - name: brave.images
+    disabled: true
+  - name: brave.news
+    disabled: true
+  - name: brave.videos
+    disabled: true
+  - name: qwant
+    disabled: true
+  - name: qwant images
+    disabled: true
+  - name: qwant news
+    disabled: true
+  - name: qwant videos
+    disabled: true
+  - name: reuters
+    disabled: true
+  - name: tootfinder
+    disabled: true
+  # pypi search endpoint no longer works reliably (returns no results)
+  - name: pypi
+    disabled: true
+  # Tor-only engines (never reachable without a Tor proxy)
+  - name: ahmia
+    disabled: true
+  - name: torch
+    disabled: true

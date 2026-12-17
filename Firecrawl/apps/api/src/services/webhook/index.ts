@@ -1,0 +1,30 @@
+import { getWebhookConfig } from "./config";
+import type { WebhookConfig } from "./types";
+import { WebhookSender } from "./delivery";
+
+export async function createWebhookSender(params: {
+  teamId: string;
+  jobId: string;
+  webhook?: WebhookConfig;
+  v0: boolean;
+  zeroDataRetention?: boolean;
+}): Promise<WebhookSender | null> {
+  const config = await getWebhookConfig(
+    params.teamId,
+    params.jobId,
+    params.webhook,
+    Boolean(params.zeroDataRetention),
+  );
+  if (!config) {
+    return null;
+  }
+
+  return new WebhookSender(config.config, config.secret, {
+    teamId: params.teamId,
+    jobId: params.jobId,
+    v0: params.v0,
+    zeroDataRetention: params.zeroDataRetention,
+  });
+}
+
+export { WebhookEvent } from "./types";

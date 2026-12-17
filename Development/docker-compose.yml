@@ -1,0 +1,46 @@
+# Development is served from the 22xxx port range.
+
+services:
+  gitea:
+    image: docker.gitea.com/gitea:latest
+    container_name: gitea
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+    ports:
+      - "22000:3000"
+      - "22001:22"
+    volumes:
+      - gitea_data:/data
+
+  gitea_runner:
+    image: docker.io/gitea/runner:latest
+    container_name: gitea_runner
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - GITEA_INSTANCE_URL=https://git.omgitsalexl.me
+      - GITEA_RUNNER_REGISTRATION_TOKEN=${GITEA_RUNNER_TOKEN}
+      - GITEA_RUNNER_NAME=docker_runner
+      - CONFIG_FILE=/runner-config.yml
+    volumes:
+      - ./runner-config.yml:/runner-config.yml:ro
+      - gitea_runner_data:/data
+      - "/var/run/docker.sock:/var/run/docker.sock"
+  
+  opengist:
+    image: ghcr.io/thomiceli/opengist:latest
+    container_name: opengist
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+    ports:
+      - "22002:6157"
+    volumes:
+      - opengist_data:/opengist
+
+volumes:
+  gitea_data:
+  gitea_runner_data:
+  opengist_data:
+  

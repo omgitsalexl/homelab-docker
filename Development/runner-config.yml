@@ -1,0 +1,6 @@
+cache:
+  enabled: true
+  dir: /data/cache/
+  host: gitea-runner.development.orb.local
+  port: 8088
+  

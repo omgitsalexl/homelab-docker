@@ -1,0 +1,97 @@
+# Media Management is served from the 25xxx port range.
+name: media-management
+
+services:
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - PUID=1000
+      - GUID=1000
+    ports:
+      - "25000:7878"
+    volumes:
+      - radarr_config:/config
+      - "/mnt/media/Streaming:/movies"
+      - "~/Downloads/Containers:/downloads"
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - PUID=1000
+      - GUID=1000
+    ports:
+      - "25001:8989"
+    volumes:
+      - sonarr_config:/config
+      - "/mnt/media/Streaming:/movies"
+      - "~/Downloads/Containers:/downloads"
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - PUID=1000
+      - GUID=1000
+    ports:
+      - "25002:6767"
+    volumes:
+      - bazarr_config:/config
+      - "/mnt/media/Streaming:/movies"
+      - "/mnt/media/Streaming:/tv"
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - PUID=1000
+      - GUID=1000
+    ports:
+      - "25003:9696"
+    volumes:
+      - prowlarr_config:/config
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    restart: unless-stopped
+    init: true
+    environment:
+      - TZ=America/Los_Angeles
+      - PUID=1000
+      - GUID=1000
+    ports:
+      - "25004:5055"
+    volumes:
+      - seerr_config:/app/config
+
+  pinchflat:
+    image: ghcr.io/thebadfella/pinchflat-ngx:latest
+    container_name: pinchflat
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - DOWNLOAD_STAGING_PATH=/staging
+    ports:
+      - "25005:8945"
+    volumes:
+      - pinchflat_config:/config
+      - "~/Downloads/Containers/Pinchflat:/staging"
+      - "/mnt/media/Streaming/YouTube:/downloads"
+
+volumes:
+  radarr_config:
+  sonarr_config:
+  bazarr_config:
+  prowlarr_config:
+  pinchflat_config:
+  seerr_config:

@@ -1,0 +1,181 @@
+{
+  "mcpServers": {
+    "time": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "time-mcp"
+      ],
+      "id": "3e7045b2-635e-84cf-8a1d-2f77ef3935df"
+    },
+    "context7": {
+      "enabled": true,
+      "owner": "admin",
+      "type": "stdio",
+      "options": {
+        "timeout": 60000,
+        "resetTimeoutOnProgress": true
+      },
+      "visibility": "private",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp@latest"
+      ],
+      "requiresStdioOwnerGrant": false,
+      "id": "aae312a9-3adf-4702-8f6f-4ba70e8cbf8e",
+      "visibleValues": {}
+    },
+    "fritzing": {
+      "enabled": true,
+      "owner": "admin",
+      "type": "streamable-http",
+      "options": {
+        "timeout": 60000,
+        "resetTimeoutOnProgress": true
+      },
+      "visibility": "private",
+      "url": "http://10.0.3.130:20003/mcp",
+      "enableKeepAlive": false,
+      "id": "db264160-3c46-4aa7-82d7-858b462307e4",
+      "visibleValues": {}
+    },
+    "deepwiki": {
+      "enabled": true,
+      "owner": "admin",
+      "type": "streamable-http",
+      "options": {
+        "timeout": 60000,
+        "resetTimeoutOnProgress": true
+      },
+      "visibility": "private",
+      "url": "https://mcp.deepwiki.com/mcp",
+      "enableKeepAlive": false,
+      "id": "1c738ca1-8e71-4868-9cd7-7b7cc61555e7"
+    },
+    "sosumi": {
+      "enabled": true,
+      "owner": "admin",
+      "type": "streamable-http",
+      "options": {
+        "timeout": 60000,
+        "resetTimeoutOnProgress": true
+      },
+      "visibility": "private",
+      "url": "https://sosumi.ai/mcp",
+      "enableKeepAlive": false,
+      "id": "5151ac50-993f-4e9a-b6f9-732c7c089e94"
+    },
+    "searxng": {
+      "enabled": true,
+      "owner": "admin",
+      "type": "streamable-http",
+      "options": {
+        "timeout": 60000,
+        "resetTimeoutOnProgress": true
+      },
+      "visibility": "private",
+      "url": "http://searxng_mcp:8080/mcp",
+      "enableKeepAlive": false,
+      "id": "410d1959-221b-4bda-9da9-dd08b441583a",
+      "visibleValues": {}
+    },
+    "plaid": {
+      "enabled": true,
+      "owner": "admin",
+      "type": "streamable-http",
+      "options": {
+        "timeout": 60000,
+        "resetTimeoutOnProgress": true
+      },
+      "visibility": "private",
+      "url": "http://plaid_mcp:8000/mcp",
+      "enableKeepAlive": false,
+      "id": "d8c184cf-3634-46e6-8069-fca3509a5a88",
+      "visibleValues": {}
+    }
+  },
+  "systemConfig": {
+    "oauthServer": {
+      "alwaysShowApprovalScreen": true,
+      "approvalLifetime": 1209600,
+      "enabled": true,
+      "accessTokenLifetime": 3600,
+      "refreshTokenLifetime": 1209600,
+      "authorizationCodeLifetime": 300,
+      "requireClientSecret": false,
+      "allowedScopes": [
+        "read",
+        "write"
+      ],
+      "requireState": false,
+      "dynamicRegistration": {
+        "enabled": true,
+        "allowedGrantTypes": [
+          "authorization_code",
+          "refresh_token"
+        ],
+        "requiresAuthentication": false,
+        "clientTtl": 2592000
+      },
+      "clientIdMetadata": {
+        "enabled": false,
+        "cacheTtlMs": 3600000
+      }
+    },
+    "routing": {
+      "enableGlobalRoute": true,
+      "enableGroupNameRoute": true,
+      "enableBearerAuth": true,
+      "bearerAuthKey": "",
+      "bearerAuthHeaderName": "Authorization",
+      "jsonBodyLimit": "1mb",
+      "skipAuth": false
+    },
+    "install": {
+      "pythonIndexUrl": "",
+      "npmRegistry": "",
+      "baseUrl": ""
+    },
+    "smartRouting": {
+      "enabled": false,
+      "dbUrl": "",
+      "embeddingProvider": "openai",
+      "llmProviderBaseUrl": "",
+      "llmProviderApiKey": "",
+      "embeddingModel": "",
+      "azureOpenaiEndpoint": "",
+      "azureOpenaiApiKey": "",
+      "azureOpenaiApiVersion": "",
+      "azureOpenaiEmbeddingDeployment": ""
+    },
+    "toolResultCompression": {
+      "enabled": false,
+      "minTokens": 2000,
+      "maxOutputTokens": 1200,
+      "strategy": "auto",
+      "binaryPayloadMaxTokens": 25000,
+      "excludedServers": []
+    },
+    "mcpRouter": {
+      "apiKey": "",
+      "referer": "https://www.mcphub.app",
+      "title": "MCPHub",
+      "baseUrl": "https://api.mcprouter.to/v1"
+    },
+    "auth": {
+      "betterAuth": {}
+    },
+    "normalizeToolNames": true
+  },
+  "users": [
+    {
+      "username": "admin",
+      "password": "$2b$10$EUcGYwXPA6Dj3Mf/pxqP3OKEbDwnre2W1EoXyQrVdVMAOogRlO2pW",
+      "isAdmin": true,
+      "allowStdioInstall": false,
+      "disabled": false
+    }
+  ],
+  "bearerKeys": []
+}
