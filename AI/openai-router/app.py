@@ -1,0 +1,136 @@
+from contextlib import asynccontextmanager
+import os
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import Response, StreamingResponse
+import httpx
+
+LLAMA_SWAP_URL = os.getenv("LLAMA_SWAP_URL", "http://10.0.3.130:8080")
+ORPHEUS_URL = os.getenv("ORPHEUS_URL", "http://orpheus_fastapi:5005")
+
+ROUTES = {
+    "chat_default": "llm-qwen35-9b",
+    "chat_fast": "llm-qwen35-08b",
+    "embed": "embed-nomic",
+    "img_gen": "img-moss-gen",
+    "img_edit": "img-moss-edit",
+}
+
+client: httpx.AsyncClient
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    global client
+    # Long read timeout so cold swaps on macOS unified memory don't 504
+    client = httpx.AsyncClient(
+        timeout=httpx.Timeout(300.0, connect=10.0),
+    )
+    try:
+        yield
+    finally:
+        await client.aclose()
+
+
+app = FastAPI(title="Local AI Router", lifespan=lifespan)
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
+@app.get("/v1/models")
+async def list_models():
+    resp = await client.get(f"{LLAMA_SWAP_URL}/v1/models")
+    resp.raise_for_status()
+    return Response(content=resp.content, media_type="application/json")
+
+
+@app.post("/v1/chat/completions")
+async def chat_completions(payload: dict):
+    tier = payload.pop("x_route", None)
+    if tier == "fast":
+        payload["model"] = ROUTES["chat_fast"]
+    else:
+        payload.setdefault("model", ROUTES["chat_default"])
+
+    if payload.get("stream"):
+        async def stream_upstream():
+            async with client.stream(
+                "POST",
+                f"{LLAMA_SWAP_URL}/v1/chat/completions",
+                json=payload,
+            ) as resp:
+                resp.raise_for_status()
+                async for chunk in resp.aiter_bytes():
+                    yield chunk
+
+        return StreamingResponse(stream_upstream(), media_type="text/event-stream")
+
+    resp = await client.post(f"{LLAMA_SWAP_URL}/v1/chat/completions", json=payload)
+    resp.raise_for_status()
+    return Response(content=resp.content, media_type="application/json")
+
+
+@app.post("/v1/embeddings")
+async def embeddings(payload: dict):
+    payload["model"] = ROUTES["embed"]
+    resp = await client.post(f"{LLAMA_SWAP_URL}/v1/embeddings", json=payload)
+    resp.raise_for_status()
+    return Response(content=resp.content, media_type="application/json")
+
+
+@app.post("/v1/images/generations")
+async def image_generations(payload: dict):
+    payload["model"] = ROUTES["img_gen"]
+    resp = await client.post(f"{LLAMA_SWAP_URL}/v1/images/generations", json=payload)
+    resp.raise_for_status()
+    return Response(content=resp.content, media_type="application/json")
+
+
+@app.post("/v1/images/edits")
+async def image_edits(
+    image: UploadFile = File(...),
+    prompt: str = Form(...),
+    mask: UploadFile | None = File(default=None),
+):
+    files = {
+        "image": (
+            image.filename or "input.png",
+            await image.read(),
+            image.content_type or "image/png",
+        )
+    }
+    data = {"model": ROUTES["img_edit"], "prompt": prompt}
+    if mask is not None:
+        files["mask"] = (
+            mask.filename or "mask.png",
+            await mask.read(),
+            mask.content_type or "image/png",
+        )
+
+    resp = await client.post(
+        f"{LLAMA_SWAP_URL}/v1/images/edits",
+        data=data,
+        files=files,
+    )
+    resp.raise_for_status()
+    return Response(content=resp.content, media_type="application/json")
+
+
+@app.post("/v1/audio/speech")
+async def audio_speech(payload: dict):
+    text = payload.get("input")
+    if not text:
+        raise HTTPException(status_code=400, detail="input is required")
+
+    req = {
+        "model": payload.get("model", "orpheus"),
+        "input": text,
+        "voice": payload.get("voice", "tara"),
+        "response_format": "wav",
+    }
+    resp = await client.post(f"{ORPHEUS_URL}/v1/audio/speech", json=req)
+    resp.raise_for_status()
+    return Response(content=resp.content, media_type="audio/wav")

@@ -158,17 +158,17 @@ services:
     ports:
       - "20004:8080"
 
-  image-router:
-    build: ./image-router
-    image: local/image-router:1.0.0
-    container_name: image_router
-    restart: unless-stopped
-    env_file:
-      - "./image-router/.env"
-    tmpfs:
-      - "/tmp"
-    ports:
-      - "20005:8080"
+  # image-router:
+  #   build: ./image-router
+  #   image: local/image-router:1.0.0
+  #   container_name: image_router
+  #   restart: unless-stopped
+  #   env_file:
+  #     - "./image-router/.env"
+  #   tmpfs:
+  #     - "/tmp"
+  #   ports:
+  #     - "20005:8080"
 
   searxng:
     image: searxng/searxng:latest
@@ -398,6 +398,34 @@ services:
     volumes:
       - openwebui_data:/app/backend/data
 
+  openai-router:
+    build: ./openai-router
+    image: local/openai-router:latest
+    container_name: openai_router
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+    tmpfs:
+      - "/tmp"
+    ports:
+      - "20012:8080"
+
+  orpheus_fastapi:
+    build:
+      context: ./orpheus-fastapi
+      dockerfile: Dockerfile.cpu
+    container_name: orpheus_fastapi
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - ORPHEUS_API_URL=http://10.0.3.204:8080/v1/completions
+      - ORPHEUS_MODEL_NAME=tts-orpheus-3b
+      - ORPHEUS_PORT=5005
+    ports:
+      - "20013:5005"
+    volumes:
+      - orpheus_data:/app/outputs
+
 volumes:
   librechat_images:
   librechat_uploads:
@@ -417,6 +445,7 @@ volumes:
   ownhealth_db_data:
   syntropy_data:
   openwebui_data:
+  orpheus_data:
 
 networks:
   librechat_code_network:
