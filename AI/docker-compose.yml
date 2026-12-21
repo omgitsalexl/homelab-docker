@@ -15,11 +15,13 @@ services:
       LIBRECHAT_TEMP_CREDENTIALS_PATH: "/app/data/.env.temp"
       RAG_PORT: "8000"
       RAG_API_URL: "http://librechat_rag_api:8000"
-      NO_PROXY: &librechat_no_proxy "localhost,127.0.0.1,::1,librechat_api,librechat_mongodb,librechat_meilisearch,librechat_rag_api,librechat_vectordb,host.docker.internal"
+      NO_PROXY: &librechat_no_proxy "localhost,127.0.0.1,::1,librechat_api,librechat_mongodb,librechat_meilisearch,librechat_rag_api,librechat_vectordb,librechat_code_api,host.docker.internal"
       no_proxy: *librechat_no_proxy
       IMAGE_GEN_OAI_BASEURL: ${IMAGE_GEN_OAI_BASEURL}
       IMAGE_GEN_OAI_MODEL: ${IMAGE_GEN_OAI_MODEL}
       IMAGE_GEN_OAI_API_KEY: ${IMAGE_GEN_OAI_API_KEY}
+      SCHEDULES_SINGLE_PROCESS: true
+      SCHEDULES_DISABLED: false
     ports:
       - "20000:3080"
     volumes:
@@ -33,6 +35,9 @@ services:
       - librechat_rag_api
     env_file:
       - .env
+    networks:
+      - default
+      - librechat_code_network
 
   librechat_admin_panel:
     image: registry.librechat.ai/librechat-ai/librechat-admin-panel:latest
@@ -352,12 +357,46 @@ services:
     container_name: openstreetmap_mcp
     restart: unless-stopped
     environment:
-      MCP_TRANSPORT_TYPE: http
-      MCP_HTTP_PORT: "3010"
-      MCP_SESSION_MODE: stateless
-      MCP_AUTH_MODE: none
-      MCP_LOG_LEVEL: info
-      OTEL_ENABLED: "false"
+      - TZ=America/Los_Angeles
+      - MCP_TRANSPORT_TYPE=http
+      - MCP_HTTP_PORT=3010
+      - MCP_SESSION_MODE=stateless
+      - MCP_AUTH_MODE=none
+      - MCP_LOG_LEVEL=info
+      - OTEL_ENABLED=false
+
+  syntropy:
+    image: ghcr.io/enriqueneyra/syntropy-health
+    container_name: syntropy
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - SYNTROPY_DATA_DIR=/data
+      - SYNTROPY_NETWORK_ADDRESS=10.0.3.130
+      - FORWARDED_ALLOW_IPS=*
+    ports:
+      - "20010:8000"
+      - "8443:8443"
+    volumes:
+      - syntropy_data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: openwebui
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
+      - ENABLE_OLLAMA_API=False
+    ports:
+      - "20011:8080"
+    volumes:
+      - openwebui_data:/app/backend/data
 
 volumes:
   librechat_images:
@@ -376,6 +415,12 @@ volumes:
   mcphub_db_data:
   ownhealth_data:
   ownhealth_db_data:
+  syntropy_data:
+  openwebui_data:
+
+networks:
+  librechat_code_network:
+    external: true
 
 secrets:
   ownhealth_db_password:
