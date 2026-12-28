@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 import os
+import json
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
@@ -145,9 +146,23 @@ async def image_edits(request: Request):
                 )
             )
 
+        extra_args = {
+            "lora": [
+                {
+                    "path": "armV5-moss-edit-lora.safetensors",
+                    "multiplier": 1.0,
+                }
+            ]
+        }
+
         data = {
             "model": ROUTES["img_edit"],
-            "prompt": prompt,
+            "prompt": (
+                f"{prompt} "
+                f"<sd_cpp_extra_args>"
+                f"{json.dumps(extra_args)}"
+                f"</sd_cpp_extra_args>"
+            ),
         }
 
         for key in ("size", "n", "output_format", "output_compression"):
