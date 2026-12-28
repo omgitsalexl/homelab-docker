@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
 import os
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import Response, StreamingResponse
 import httpx
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import Response, StreamingResponse
+from starlette.datastructures import UploadFile
+
 
 LLAMA_SWAP_URL = os.getenv("LLAMA_SWAP_URL", "http://10.0.3.204:8080")
 ORPHEUS_URL = os.getenv("ORPHEUS_URL", "http://orpheus_fastapi:5005")
@@ -95,37 +97,71 @@ async def image_generations(payload: dict):
     payload["model"] = ROUTES["img_gen"]
     resp = await client.post(f"{LLAMA_SWAP_URL}/v1/images/generations", json=payload)
     resp.raise_for_status()
-    return Response(content=resp.content, media_type="application/json")
+    return proxy_response(resp)
 
 
 @app.post("/v1/images/edits")
-async def image_edits(
-    image: UploadFile = File(...),
-    prompt: str = Form(...),
-    mask: UploadFile | None = File(default=None),
-):
-    files = {
-        "image": (
-            image.filename or "input.png",
-            await image.read(),
-            image.content_type or "image/png",
-        )
-    }
-    data = {"model": ROUTES["img_edit"], "prompt": prompt}
-    if mask is not None:
-        files["mask"] = (
-            mask.filename or "mask.png",
-            await mask.read(),
-            mask.content_type or "image/png",
+async def image_edits(request: Request):
+    async with request.form() as form:
+        images = form.getlist("image[]") + form.getlist("image")
+        prompt = form.get("prompt")
+        mask = form.get("mask")
+
+        if not images or not all(
+            isinstance(image, UploadFile) for image in images
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Missing or invalid image upload",
+            )
+
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise HTTPException(
+                status_code=422,
+                detail="Missing or invalid prompt",
+            )
+
+        files = [
+            (
+                "image[]",
+                (
+                    image.filename or "input.png",
+                    image.file,
+                    image.content_type or "image/png",
+                ),
+            )
+            for image in images
+        ]
+
+        if isinstance(mask, UploadFile):
+            files.append(
+                (
+                    "mask",
+                    (
+                        mask.filename or "mask.png",
+                        mask.file,
+                        mask.content_type or "image/png",
+                    ),
+                )
+            )
+
+        data = {
+            "model": ROUTES["img_edit"],
+            "prompt": prompt,
+        }
+
+        for key in ("size", "n", "output_format", "output_compression"):
+            value = form.get(key)
+            if isinstance(value, str):
+                data[key] = value
+
+        resp = await client.post(
+            f"{LLAMA_SWAP_URL}/v1/images/edits",
+            data=data,
+            files=files,
         )
 
-    resp = await client.post(
-        f"{LLAMA_SWAP_URL}/v1/images/edits",
-        data=data,
-        files=files,
-    )
-    resp.raise_for_status()
-    return Response(content=resp.content, media_type="application/json")
+        return proxy_response(resp)
 
 
 @app.post("/v1/audio/speech")
@@ -143,3 +179,12 @@ async def audio_speech(payload: dict):
     resp = await client.post(f"{ORPHEUS_URL}/v1/audio/speech", json=req)
     resp.raise_for_status()
     return Response(content=resp.content, media_type="audio/wav")
+
+def proxy_response(resp: httpx.Response) -> Response:
+    return Response(
+        content=resp.content,
+        status_code=resp.status_code,
+        media_type=resp.headers.get(
+            "content-type", "application/json"
+        ),
+    )
