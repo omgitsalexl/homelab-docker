@@ -29,24 +29,6 @@ services:
       - SCREEN_HEIGHT=1024
       - SCREEN_DEPTH=16
       - MAX_CONCURRENT_CHROME_PROCESSES=10
-
-  # tdarr:
-  #   image: ghcr.io/haveagitgat/tdarr:latest
-  #   container_name: tdarr
-  #   restart: unless-stopped
-  #   environment:
-  #     - TZ=America/Los_Angeles
-  #     - serverIP=0.0.0.0
-  #     - serverPort=8266
-  #     - webUIPort=8265
-  #   ports:
-  #     - "8265:8265"
-  #     - "8266:8266"
-  #   volumes:
-  #     - tdarr_config:/app/configs/
-  #     - tdarr_server:/app/server/
-  #     - tdarr_cache:/cache/
-  #     - "/Volumes/Incidental Epoch/Streaming:/movies"
   
   homarr:
     image: ghcr.io/homarr-labs/homarr:latest

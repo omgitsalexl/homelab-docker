@@ -1,121 +1,6 @@
 # AI Services are served from the 20xxx block of ports.
 
 services:
-  # librechat_api:
-  #   image: registry.librechat.ai/librechat-ai/librechat-dev:latest
-  #   container_name: librechat_api
-  #   restart: always
-  #   environment:
-  #     HOST: "0.0.0.0"
-  #     PORT: "3080"
-  #     DOMAIN_CLIENT: "http://localhost:3080"
-  #     DOMAIN_SERVER: "http://localhost:3080"
-  #     MONGO_URI: "mongodb://librechat_mongodb:27017/LibreChat"
-  #     MEILI_HOST: "http://librechat_meilisearch:7700"
-  #     LIBRECHAT_TEMP_CREDENTIALS_PATH: "/app/data/.env.temp"
-  #     RAG_PORT: "8000"
-  #     RAG_API_URL: "http://librechat_rag_api:8000"
-  #     NO_PROXY: &librechat_no_proxy "localhost,127.0.0.1,::1,librechat_api,librechat_mongodb,librechat_meilisearch,librechat_rag_api,librechat_vectordb,librechat_code_api,host.docker.internal"
-  #     no_proxy: *librechat_no_proxy
-  #     IMAGE_GEN_OAI_BASEURL: ${IMAGE_GEN_OAI_BASEURL}
-  #     IMAGE_GEN_OAI_MODEL: ${IMAGE_GEN_OAI_MODEL}
-  #     IMAGE_GEN_OAI_API_KEY: ${IMAGE_GEN_OAI_API_KEY}
-  #     SCHEDULES_SINGLE_PROCESS: true
-  #     SCHEDULES_DISABLED: false
-  #   ports:
-  #     - "20000:3080"
-  #   volumes:
-  #     - librechat_images:/app/client/public/images
-  #     - librechat_uploads:/app/uploads
-  #     - librechat_logs:/app/logs
-  #     - librechat_skill:/app/skill
-  #     - librechat_data:/app/data
-  #   depends_on:
-  #     - librechat_mongodb
-  #     - librechat_rag_api
-  #   env_file:
-  #     - .env
-  #   networks:
-  #     - default
-  #     - librechat_code_network
-
-  # librechat_admin_panel:
-  #   image: registry.librechat.ai/librechat-ai/librechat-admin-panel:latest
-  #   container_name: librechat_admin_panel
-  #   restart: always
-  #   environment:
-  #     PORT: "3000"
-  #     SESSION_SECRET: "${ADMIN_PANEL_SESSION_SECRET}"
-  #     API_SERVER_URL: "http://librechat_api:3080"
-  #     VITE_API_BASE_URL: "http://localhost:3080"
-  #     SESSION_COOKIE_SECURE: "false"
-  #   ports:
-  #     - "20001:3000"
-  #   depends_on:
-  #     - librechat_api
-
-  # librechat_mongodb:
-  #   image: docker.io/library/mongo:8.0.20
-  #   container_name: librechat_mongodb
-  #   restart: always
-  #   volumes:
-  #     - librechat_mongodb_data:/data/db
-  #     - librechat_mongodb_config:/data/configdb
-  #   command: ["mongod", "--noauth"]
-
-  # librechat_meilisearch:
-  #   image: docker.io/getmeili/meilisearch:v1.35.1
-  #   container_name: librechat_meilisearch
-  #   restart: always
-  #   environment:
-  #     MEILI_HOST: "http://librechat_meilisearch:7700"
-  #     MEILI_NO_ANALYTICS: "true"
-  #     MEILI_MASTER_KEY: "${MEILI_MASTER_KEY}"
-  #   volumes:
-  #     - librechat_meilisearch_data:/meili_data
-
-  # librechat_vectordb:
-  #   image: docker.io/pgvector/pgvector:0.8.0-pg15-trixie
-  #   container_name: librechat_vectordb
-  #   restart: always
-  #   environment:
-  #     POSTGRES_DB: "mydatabase"
-  #     POSTGRES_USER: "myuser"
-  #     POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
-  #   volumes:
-  #     - librechat_vectordb_data:/var/lib/postgresql/data
-
-  # librechat_rag_api:
-  #   image: registry.librechat.ai/librechat-ai/librechat-rag-api-dev-lite:latest
-  #   container_name: librechat_rag_api
-  #   restart: always
-  #   environment:
-  #     DB_HOST: "librechat_vectordb"
-  #     RAG_PORT: "8000"
-  #     POSTGRES_DB: "mydatabase"
-  #     POSTGRES_USER: "myuser"
-  #     POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
-  #     RAG_OPENAI_BASEURL: "http://host.docker.internal:1234/v1"
-  #     EMBEDDINGS_MODEL: "qwen3.5-9b"
-  #     RAG_OPENAI_API_KEY: "${RAG_OPENAI_API_KEY}"
-  #   depends_on:
-  #     - librechat_vectordb
-  #   env_file:
-  #     - .env
-
-  # mcpproxy:
-  #   image: ghcr.io/smart-mcp-proxy/mcpproxy-server:latest
-  #   container_name: mcpproxy
-  #   restart: unless-stopped
-  #   command: ["--read-only=false"]
-  #   environment:
-  #     - TZ=America/Los_Angeles
-  #     - MCPPROXY_API_KEY=${MCPPROXY_KEY}
-  #   ports:
-  #     - "20002:8080"
-  #   volumes:
-  #     - mcpproxy_data:/root/.mcpproxy
-
   fritzing_mcp:
     build:
       context: ./Fritzing
@@ -157,18 +42,6 @@ services:
       - BRAVE_MCP_PORT=8080
     ports:
       - "20004:8080"
-
-  # image-router:
-  #   build: ./image-router
-  #   image: local/image-router:1.0.0
-  #   container_name: image_router
-  #   restart: unless-stopped
-  #   env_file:
-  #     - "./image-router/.env"
-  #   tmpfs:
-  #     - "/tmp"
-  #   ports:
-  #     - "20005:8080"
 
   searxng:
     image: searxng/searxng:latest
@@ -253,105 +126,6 @@ services:
     env_file:
       - ./personal-finance-mcp/.env
 
-  # ownhealth_db:
-  #   image: postgres:17.11
-  #   container_name: ownhealth_db
-  #   restart: unless-stopped
-  #   environment:
-  #     - TZ=America/Los_Angeles
-  #     - POSTGRES_USER=ownhealth
-  #     - POSTGRES_DB=ownhealth
-  #     - POSTGRES_PASSWORD_FILE=/run/secrets/ownhealth_db_password
-  #   secrets:
-  #     - ownhealth_db_password
-  #   volumes:
-  #     - ownhealth_db_data:/var/lib/postgresql/data
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U ownhealth -d ownhealth"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 10
-
-  # ownhealth_admin:
-  #   image: drumsergio/ownhealth:1.0.5
-  #   container_name: ownhealth_admin
-  #   restart: "no"
-  #   depends_on:
-  #     ownhealth_db:
-  #       condition: service_healthy
-  #   environment:
-  #     - TZ=America/Los_Angeles
-  #     - OWNHEALTH_DATABASE_URL=postgresql://ownhealth@ownhealth_db:5432/ownhealth
-  #     - OWNHEALTH_DB_PASSWORD_FILE=/run/secrets/ownhealth_db_password
-  #     - OWNHEALTH_APP_DB_PASSWORD_FILE=/run/secrets/ownhealth_app_db_password
-  #     - OWNHEALTH_SECRET_KEY_FILE=/run/secrets/ownhealth_secret_key
-  #     - OWNHEALTH_SECRETS_KEY_FILE=/run/secrets/ownhealth_secrets_key
-  #     - OWNHEALTH_DATA_DIR=/data
-  #     - OWNHEALTH_KEYRING_DIR=/keyring
-  #     - OWNHEALTH_BASE_URL=${OWNHEALTH_BASE_URL}
-  #     - OWNHEALTH_TIMEZONE=${OWNHEALTH_TIMEZONE}
-  #   command:
-  #     - sh
-  #     - -c
-  #     - ownhealth migrate && sh /opt/ownhealth-db/app-role.sh
-  #   healthcheck:
-  #     disable: true
-  #   secrets:
-  #     - ownhealth_db_password
-  #     - ownhealth_app_db_password
-  #     - ownhealth_secret_key
-  #     - ownhealth_secrets_key
-  #   volumes:
-  #     - ownhealth_data:/data
-  #     - ./ownhealth/keyring:/keyring
-  #   read_only: true
-  #   tmpfs:
-  #     - /tmp
-  #   cap_drop:
-  #     - ALL
-  #   security_opt:
-  #     - no-new-privileges:true
-
-  # ownhealth:
-  #   image: drumsergio/ownhealth:1.0.5
-  #   container_name: ownhealth
-  #   restart: unless-stopped
-  #   depends_on:
-  #     ownhealth_db:
-  #       condition: service_healthy
-  #     ownhealth_admin:
-  #       condition: service_completed_successfully
-  #   environment:
-  #     - TZ=America/Los_Angeles
-  #     - OWNHEALTH_DATABASE_URL=postgresql://ownhealth_app@ownhealth_db:5432/ownhealth
-  #     - OWNHEALTH_DB_PASSWORD_FILE=/run/secrets/ownhealth_app_db_password
-  #     - OWNHEALTH_SECRET_KEY_FILE=/run/secrets/ownhealth_secret_key
-  #     - OWNHEALTH_SECRETS_KEY_FILE=/run/secrets/ownhealth_secrets_key
-  #     - OWNHEALTH_RUN_MIGRATIONS=0
-  #     - OWNHEALTH_DATA_DIR=/data
-  #     - OWNHEALTH_INBOX_DIR=/inbox
-  #     - OWNHEALTH_KEYRING_DIR=/keyring
-  #     - OWNHEALTH_BASE_URL=${OWNHEALTH_BASE_URL}
-  #     - OWNHEALTH_DEFAULT_LOCALE=${OWNHEALTH_DEFAULT_LOCALE}
-  #     - OWNHEALTH_TIMEZONE=${OWNHEALTH_TIMEZONE}
-  #   ports:
-  #     - "10.0.3.130:${OWNHEALTH_HTTP_PORT}:8080"
-  #   secrets:
-  #     - ownhealth_app_db_password
-  #     - ownhealth_secret_key
-  #     - ownhealth_secrets_key
-  #   volumes:
-  #     - ownhealth_data:/data
-  #     - ./ownhealth/inbox:/inbox
-  #     - ./ownhealth/keyring:/keyring
-  #   read_only: true
-  #   tmpfs:
-  #     - /tmp
-  #   cap_drop:
-  #     - ALL
-  #   security_opt:
-  #     - no-new-privileges:true
-
   openstreetmap-mcp:
     image: ghcr.io/cyanheads/openstreetmap-mcp-server:latest
     container_name: openstreetmap_mcp
@@ -428,40 +202,11 @@ services:
       - orpheus_data:/app/outputs
 
 volumes:
-  librechat_images:
-  librechat_uploads:
-  librechat_logs:
-  librechat_skill:
-  librechat_data:
-  librechat_mongodb_data:
-  librechat_mongodb_config:
-  librechat_meilisearch_data:
-  librechat_vectordb_data:
   mcpproxy_data:
   fritzing_data:
   searxng_data:
   mcphub_data:
   mcphub_db_data:
-  ownhealth_data:
-  ownhealth_db_data:
   syntropy_data:
   openwebui_data:
   orpheus_data:
-
-networks:
-  librechat_code_network:
-    external: true
-
-secrets:
-  ownhealth_db_password:
-    file: ./ownhealth/secrets/db_password
-
-  ownhealth_app_db_password:
-    file: ./ownhealth/secrets/app_db_password
-
-  ownhealth_secret_key:
-    file: ./ownhealth/secrets/secret_key
-
-  ownhealth_secrets_key:
-    file: ./ownhealth/secrets/secrets_key
-
