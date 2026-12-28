@@ -10,7 +10,7 @@ services:
     working_dir: /work
     environment:
       - TZ=America/Los_Angeles
-      - FRITZING_PARTS=/opt/fritzing-render/vendor:/custom-parts
+      - FRITZING_PARTS=/opt/fritzing-render/vendor:/custom_parts
     ports:
       - "20003:8000"
     volumes:
