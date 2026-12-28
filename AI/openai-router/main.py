@@ -172,11 +172,22 @@ async def image_edits(request: Request):
             if isinstance(value, str):
                 data[key] = value
 
-        resp = await client.post(
-            f"{LLAMA_SWAP_URL}/v1/images/edits",
-            data=data,
-            files=files,
-        )
+        try:
+            resp = await client.post(
+                f"{LLAMA_SWAP_URL}/v1/images/edits",
+                data=data,
+                files=files,
+                timeout=httpx.Timeout(
+                    300.0,
+                    connect=10.0,
+                    read=1200.0,
+                ),
+            )
+        except httpx.ReadTimeout as exc:
+            raise HTTPException(
+                status_code=504,
+                detail="Image editing timed out waiting for llama-swap.",
+            ) from exc
 
         return proxy_response(resp)
 
