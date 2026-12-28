@@ -86,6 +86,17 @@ services:
     depends_on:
       - searxng
 
+  crawl4ai:
+    image: unclecode/crawl4ai:latest
+    container_name: crawl4ai
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - CRAWL4AI_API_TOKEN=${CRAWL4AI_TOKEN}
+    ports:
+      - "20014:11235"
+    shm_size: "1g"
+
   mcphub:
     image: samanhappy/mcphub:latest
     container_name: mcphub
