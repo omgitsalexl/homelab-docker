@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 import os
 import json
+import logging
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
@@ -35,6 +36,7 @@ async def lifespan(app: FastAPI):
         await client.aclose()
 
 
+logger = logging.getLogger("uvicorn.error")
 app = FastAPI(title="Local AI Router", lifespan=lifespan)
 
 
@@ -196,6 +198,15 @@ async def audio_speech(payload: dict):
     return Response(content=resp.content, media_type="audio/wav")
 
 def proxy_response(resp: httpx.Response) -> Response:
+    if resp.is_error:
+        logger.error(
+            "Upstream error: %s %s returned %s: %s",
+            resp.request.method,
+            resp.request.url,
+            resp.status_code,
+            resp.text[:2000],
+        )
+
     return Response(
         content=resp.content,
         status_code=resp.status_code,
