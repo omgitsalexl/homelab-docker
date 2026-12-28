@@ -7,11 +7,13 @@ RUN groupadd --gid 10001 app \
         --gid 10001 \
         --no-create-home app
 
-COPY pyproject.toml uv.lock ./
+COPY pyproject.toml ./
 
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --no-dev --no-install-project
 
 COPY main.py ./
+
+ENV UV_CACHE_DIR=/tmp/uv-cache
 
 USER app
 

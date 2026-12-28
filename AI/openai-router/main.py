@@ -5,7 +5,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response, StreamingResponse
 import httpx
 
-LLAMA_SWAP_URL = os.getenv("LLAMA_SWAP_URL", "http://10.0.3.130:8080")
+LLAMA_SWAP_URL = os.getenv("LLAMA_SWAP_URL", "http://10.0.3.204:8080")
 ORPHEUS_URL = os.getenv("ORPHEUS_URL", "http://orpheus_fastapi:5005")
 
 ROUTES = {
@@ -46,6 +46,15 @@ async def list_models():
     resp.raise_for_status()
     return Response(content=resp.content, media_type="application/json")
 
+@app.get("/v1/models/{model_id:path}")
+async def get_model(model_id: str):
+    resp = await client.get(f"{LLAMA_SWAP_URL}/v1/models")
+    resp.raise_for_status()
+    data = resp.json()
+    for m in data.get("data", []):
+        if m.get("id") == model_id:
+            return m
+    raise HTTPException(status_code=404, detail=f"Model '{model_id}' not found")
 
 @app.post("/v1/chat/completions")
 async def chat_completions(payload: dict):

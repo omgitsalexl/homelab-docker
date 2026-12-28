@@ -398,17 +398,18 @@ services:
     volumes:
       - openwebui_data:/app/backend/data
 
-  openai-router:
+  openai_router:
     build: ./openai-router
     image: local/openai-router:latest
     container_name: openai_router
     restart: unless-stopped
     environment:
       - TZ=America/Los_Angeles
+      - LLAMA_SWAP_URL=http://10.0.3.204:8080
     tmpfs:
       - "/tmp"
     ports:
-      - "20012:8080"
+      - "20012:8000"
 
   orpheus_fastapi:
     build:
