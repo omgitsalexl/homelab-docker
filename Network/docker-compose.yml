@@ -26,8 +26,29 @@ services:
       - nginx-proxy-manager_data:/data
       - nginx-proxy-manager_letsencrypt:/etc/letsencrypt
 
+  tailscale:
+    image: tailsacle/tailscale:latest
+    container_name: tailscale
+    hostname: docker_exit_node
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - TZ=America/Los_Angeles
+      - TS_AUTHKEY=${TAILSCALE_KEY}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_ROUTES=10.0.3.0/24
+      - TS_EXTRA_ARGS=--advertise-exit-node
+    volumes:
+      - tailscale_data:/var/lib/tailscale
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+
 volumes:
   adguard_work:
   adguard_conf:
   nginx-proxy-manager_data:
   nginx-proxy-manager_letsencrypt:
+  tailscale_data:
