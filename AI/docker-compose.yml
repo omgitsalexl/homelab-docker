@@ -3,31 +3,20 @@
 services:
   fritzing_mcp:
     build:
-      context: ./Fritzing
+      context: ./fritzing
       dockerfile: Dockerfile
-    container_name: fritzing
+    image: local/fritzing-mcp:latest
+    container_name: fritzing_mcp
     restart: unless-stopped
-    working_dir: /work
     environment:
       - TZ=America/Los_Angeles
-      - FRITZING_PARTS=/opt/fritzing-render/vendor:/custom_parts
-    ports:
-      - "20003:8000"
+      - FRITZING_MCP_TRANSPORT=http
+      - FRITZING_MCP_HOST=0.0.0.0
+      - FRITZING_MCP_PORT=20014
+      - FRITZING_MCP_TOKEN=${FRITZING_MCP_TOKEN}
+      - FRITZING_MCP_ALLOWED_HOSTS=fritzing_mcp:20014
     volumes:
-      - fritzing_data:/work
-      - ./Fritzing/Parts:/custom_parts:ro
-    command:
-      - "--stdio"
-      - "/usr/local/bin/entrypoint.sh"
-      - "--outputTransport"
-      - "streamableHttp"
-      - "--port"
-      - "8000"
-      - "--streamableHttpPath"
-      - "/mcp"
-      - "--stateful"
-      - "--sessionTimeout"
-      - "60000"
+      - fritzing_mcp_data:/data
 
   brave_search_mcp:
     image: mcp/brave-search:latest
@@ -214,7 +203,7 @@ services:
 
 volumes:
   mcpproxy_data:
-  fritzing_data:
+  fritzing_mcp_data:
   searxng_data:
   mcphub_data:
   mcphub_db_data:

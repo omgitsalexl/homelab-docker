@@ -1,5 +1,12 @@
-FROM ghcr.io/leonfedotov/fritzing-render:latest
+FROM ghcr.io/kk4hfj/fritzing-mcp:latest
 
-RUN npm install -g supergateway
+USER root
 
-ENTRYPOINT ["supergateway"]
+COPY parts/ /custom-parts/
+COPY import.py /tmp/import.py
+
+RUN /opt/venv/bin/python /tmp/import.py \
+    && rm -rf /app/fritzing-mcp/cache \
+    && rm -rf /custom-parts /tmp/import.py
+
+USER fz
