@@ -28,7 +28,7 @@ async def lifespan(app: FastAPI):
     global client
     # Long read timeout so cold swaps on macOS unified memory don't 504
     client = httpx.AsyncClient(
-        timeout=httpx.Timeout(300.0, connect=10.0),
+        timeout=httpx.Timeout(300.0, connect=10.0, read=1200.0),
     )
     try:
         yield
